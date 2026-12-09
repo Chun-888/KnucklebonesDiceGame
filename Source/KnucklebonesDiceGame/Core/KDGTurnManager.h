@@ -23,4 +23,9 @@ public:
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
 
+
+	//Generate Number when reach player or AI turn
+	//Boardcast to Dice slot?
+	//Player click column, get the random generated number
+
 };

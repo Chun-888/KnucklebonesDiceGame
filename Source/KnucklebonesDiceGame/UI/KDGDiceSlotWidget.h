@@ -7,6 +7,7 @@
 #include "KDGDiceSlotWidget.generated.h"
 
 class UButton;
+class UImage;
 
 /**
  * 
@@ -20,14 +21,6 @@ protected:
 	virtual void NativeConstruct();
 	
 	UPROPERTY(meta = (BindWidget))
-	TObjectPtr<UButton> DiceSlotButton;
-	
-	UFUNCTION()
-	void HandleSlotClicked();
+	TObjectPtr<UImage> DiceSlotImage;
 
-	UFUNCTION()
-	void HandleSlotHovered();
-
-	UFUNCTION()
-	void HandleSlotUnhovered();
 };
