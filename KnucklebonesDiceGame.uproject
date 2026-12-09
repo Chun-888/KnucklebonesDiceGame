@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "{65DF80B5-493D-6DCE-845E-72AFE8B01CA7}",
+	"Category": "",
+	"Description": "",
+	"Modules": [
+		{
+			"Name": "KnucklebonesDiceGame",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "ModelingToolsEditorMode",
+			"Enabled": true,
+			"TargetAllowList": [
+				"Editor"
+			]
+		}
+	]
+}
