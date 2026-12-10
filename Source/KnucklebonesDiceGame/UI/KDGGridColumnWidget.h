@@ -10,7 +10,7 @@ class UVerticalBox;
 class UButton;
 class UKDGDiceSlotWidget;
 
-DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnColumnButtonClicked);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FKDGOnColumnSelected, int32, ColumnIndex);
 
 /**
  * 
@@ -21,7 +21,11 @@ class KNUCKLEBONESDICEGAME_API UKDGGridColumnWidget : public UUserWidget
 	GENERATED_BODY()
 	
 public:
+	UPROPERTY(BlueprintAssignable)
+	FKDGOnColumnSelected OnColumnSelected;
+
 	void SetPendingDiceValue(int32 DiceValue);
+	void SetColumnIndex(int32 IndexNumber);
 	
 protected:
 	virtual void NativeOnInitialized() override;
@@ -47,4 +51,5 @@ private:
 	void OnColumnButtonClicked();
 	
 	int32 PendingDiceValue = 0;
+	int32 ColumnIndexNumber = 0;
 };

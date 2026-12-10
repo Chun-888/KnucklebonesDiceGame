@@ -22,3 +22,9 @@ void AKDGTurnManager::RollAIDice()
 	OnDiceNumbersChanged.Broadcast(PlayerDiceNumber, AIDiceNumber);
 }
 
+void AKDGTurnManager::HandlePlayerColumnSelected(int32 ColumnIndex)
+{
+	RollPlayerDice();
+	UE_LOG(LogTemp, Display, TEXT("Clicked column index: %d"), ColumnIndex);
+}
+

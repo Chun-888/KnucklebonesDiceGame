@@ -53,6 +53,8 @@ void UKDGGridColumnWidget::OnColumnButtonClicked()
 		}
 		
 		DiceSlot->SetDiceFaceTexture(PendingDiceValue);
+		OnColumnSelected.Broadcast(ColumnIndexNumber);
+
 		break;
 	}
 }
@@ -60,4 +62,9 @@ void UKDGGridColumnWidget::OnColumnButtonClicked()
 void UKDGGridColumnWidget::SetPendingDiceValue(int32 DiceValue)
 {
 	PendingDiceValue = DiceValue;
+}
+
+void UKDGGridColumnWidget::SetColumnIndex(int32 IndexNumber)
+{
+	ColumnIndexNumber = IndexNumber;
 }

@@ -22,6 +22,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "KDG|Dice")
 	void RollAIDice();
 
+	UFUNCTION()
+	void HandlePlayerColumnSelected(int32 ColumnIndex);
+
 	FORCEINLINE int32 GetPlayerDiceNumber() const { return PlayerDiceNumber; }
 	FORCEINLINE int32 GetAIDiceNumber() const { return AIDiceNumber; }
 

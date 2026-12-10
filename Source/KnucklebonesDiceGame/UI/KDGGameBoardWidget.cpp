@@ -2,7 +2,6 @@
 
 
 #include "KDGGameBoardWidget.h"
-#include "KDGBoardGridWidget.h"
 #include "KDGDiceSlotWidget.h"
 
 void UKDGGameBoardWidget::SetDiceNumbers(int32 PlayerDiceNumber, int32 AIDiceNumber)
@@ -20,10 +19,16 @@ void UKDGGameBoardWidget::SetDiceNumbers(int32 PlayerDiceNumber, int32 AIDiceNum
 	if (IsValid(PlayerBoardGrid))
 	{
 		PlayerBoardGrid->SetPendingDiceValue(PlayerDiceNumber);
+		PlayerBoardGrid->OnColumnSelected.AddDynamic(this, &UKDGGameBoardWidget::HandlePlayerColumnSelected);
 	}
 
 	if (IsValid(AIBoardGrid))
 	{
 		AIBoardGrid->SetPendingDiceValue(AIDiceNumber);
 	}
+}
+
+void UKDGGameBoardWidget::HandlePlayerColumnSelected(int32 ColumnIndex)
+{
+	OnPlayerColumnSelected.Broadcast(ColumnIndex);
 }

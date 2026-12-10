@@ -4,10 +4,10 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
+#include "KDGGridColumnWidget.h"
 #include "KDGBoardGridWidget.generated.h"
 
 class UHorizontalBox;
-class UKDGGridColumnWidget;
 
 /**
  * 
@@ -19,6 +19,9 @@ class KNUCKLEBONESDICEGAME_API UKDGBoardGridWidget : public UUserWidget
 	
 public:
 	void SetPendingDiceValue(int32 DiceValue);
+
+	UPROPERTY(BlueprintAssignable)
+	FKDGOnColumnSelected OnColumnSelected;
 	
 protected:
 	virtual void NativeOnInitialized() override;
@@ -37,4 +40,7 @@ private:
 	TArray<TObjectPtr<UKDGGridColumnWidget>> DiceSlotColumns;
 	
 	int32 PendingDiceValue = 0;
+
+	UFUNCTION()
+	void HandleColumnSelected(int32 ColumnIndex);
 };

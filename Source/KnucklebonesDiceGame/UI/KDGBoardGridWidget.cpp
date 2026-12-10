@@ -2,7 +2,6 @@
 
 
 #include "KDGBoardGridWidget.h"
-#include "KDGGridColumnWidget.h"
 #include "Components/HorizontalBox.h"
 
 void UKDGBoardGridWidget::NativeOnInitialized()
@@ -25,10 +24,19 @@ void UKDGBoardGridWidget::NativeOnInitialized()
 		}
 		
 		GridColumnWidget->SetPendingDiceValue(PendingDiceValue);
+		GridColumnWidget->SetColumnIndex(ColumnCounter);
+		GridColumnWidget->OnColumnSelected.AddDynamic(this, &UKDGBoardGridWidget::HandleColumnSelected);
+
 		GridColumnHorizontalBox->AddChildToHorizontalBox(GridColumnWidget);
 		DiceSlotColumns.Add(GridColumnWidget);
+
 		ColumnCounter++;
 	}
+}
+
+void UKDGBoardGridWidget::HandleColumnSelected(int32 ColumnIndex)
+{
+	OnColumnSelected.Broadcast(ColumnIndex);
 }
 
 void UKDGBoardGridWidget::SetPendingDiceValue(int32 DiceValue)

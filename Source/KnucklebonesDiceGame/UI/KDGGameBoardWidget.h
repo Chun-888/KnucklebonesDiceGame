@@ -4,9 +4,9 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
+#include "KDGBoardGridWidget.h"
 #include "KDGGameBoardWidget.generated.h"
 
-class UKDGBoardGridWidget;
 class UKDGDiceSlotWidget;
 
 /**
@@ -18,6 +18,9 @@ class KNUCKLEBONESDICEGAME_API UKDGGameBoardWidget : public UUserWidget
 	GENERATED_BODY()
 	
 public:
+	UPROPERTY(BlueprintAssignable)
+	FKDGOnColumnSelected OnPlayerColumnSelected;
+
 	UFUNCTION()
 	void SetDiceNumbers(int32 PlayerDiceNumber, int32 AIDiceNumber);
 
@@ -39,4 +42,8 @@ protected:
 	
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UKDGBoardGridWidget> AIBoardGrid;
+
+private:
+	UFUNCTION()
+	void HandlePlayerColumnSelected(int32 ColumnIndex);
 };
