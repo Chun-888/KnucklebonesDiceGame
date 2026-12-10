@@ -6,26 +6,29 @@
 #include "GameFramework/Actor.h"
 #include "KDGTurnManager.generated.h"
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FKDGOnDiceNumbersChanged, int32, PlayerDiceNumber, int32, AIDiceNumber);
+
 UCLASS()
 class KNUCKLEBONESDICEGAME_API AKDGTurnManager : public AActor
 {
 	GENERATED_BODY()
 	
 public:	
-	// Sets default values for this actor's properties
 	AKDGTurnManager();
 
-protected:
-	// Called when the game starts or when spawned
-	virtual void BeginPlay() override;
+	UFUNCTION(BlueprintCallable, Category = "KDG|Dice")
+	void RollPlayerDice();
 
-public:	
-	// Called every frame
-	virtual void Tick(float DeltaTime) override;
+	UFUNCTION(BlueprintCallable, Category = "KDG|Dice")
+	void RollAIDice();
 
+	FORCEINLINE int32 GetPlayerDiceNumber() const { return PlayerDiceNumber; }
+	FORCEINLINE int32 GetAIDiceNumber() const { return AIDiceNumber; }
 
-	//Generate Number when reach player or AI turn
-	//Boardcast to Dice slot?
-	//Player click column, get the random generated number
+	UPROPERTY(BlueprintAssignable, Category = "KDG|Dice")
+	FKDGOnDiceNumbersChanged OnDiceNumbersChanged;
 
+private:
+	int32 PlayerDiceNumber = 0;
+	int32 AIDiceNumber = 0;
 };

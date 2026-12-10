@@ -6,6 +6,8 @@
 #include "GameFramework/GameModeBase.h"
 #include "KDGGameMode.generated.h"
 
+class AKDGTurnManager;
+
 /**
  * 
  */
@@ -14,4 +16,14 @@ class KNUCKLEBONESDICEGAME_API AKDGGameMode : public AGameModeBase
 {
 	GENERATED_BODY()
 	
+public:
+	FORCEINLINE AKDGTurnManager* GetTurnManager() { return TurnManager; }
+	
+protected:
+	virtual void InitGameState() override;
+	
+private:
+	UPROPERTY()
+	TObjectPtr<AKDGTurnManager> TurnManager;
+
 };

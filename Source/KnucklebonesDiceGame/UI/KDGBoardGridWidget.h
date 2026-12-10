@@ -6,6 +6,9 @@
 #include "Blueprint/UserWidget.h"
 #include "KDGBoardGridWidget.generated.h"
 
+class UHorizontalBox;
+class UKDGGridColumnWidget;
+
 /**
  * 
  */
@@ -14,4 +17,24 @@ class KNUCKLEBONESDICEGAME_API UKDGBoardGridWidget : public UUserWidget
 {
 	GENERATED_BODY()
 	
+public:
+	void SetPendingDiceValue(int32 DiceValue);
+	
+protected:
+	virtual void NativeOnInitialized() override;
+	
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UHorizontalBox> GridColumnHorizontalBox;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "KDG|Dice")
+	TSubclassOf<UKDGGridColumnWidget> GridColumnWidgetClass;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "KDG|Dice")
+	int32 TotalColumnNumber = 3;
+	
+private:
+	UPROPERTY()
+	TArray<TObjectPtr<UKDGGridColumnWidget>> DiceSlotColumns;
+	
+	int32 PendingDiceValue = 0;
 };

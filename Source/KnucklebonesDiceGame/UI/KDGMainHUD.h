@@ -7,6 +7,7 @@
 #include "KDGMainHUD.generated.h"
 
 class UKDGGameBoardWidget;
+class AKDGTurnManager;
 
 /**
  * 
@@ -17,7 +18,8 @@ class KNUCKLEBONESDICEGAME_API AKDGMainHUD : public AHUD
 	GENERATED_BODY()
 	
 protected:
-	virtual void BeginPlay();
+	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	
 	UPROPERTY(EditDefaultsOnly, Category="KDG|UI")
 	TSubclassOf<UKDGGameBoardWidget> GameBoardWidget;
@@ -25,4 +27,8 @@ protected:
 private:
 	UPROPERTY()
 	TObjectPtr<UKDGGameBoardWidget> GameBoardWidgetInstance;
+	
+	UPROPERTY()
+	TObjectPtr<AKDGTurnManager> TurnManager;
+	
 };

@@ -6,22 +6,19 @@
 // Sets default values
 AKDGTurnManager::AKDGTurnManager()
 {
- 	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
-	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bCanEverTick = false;
 
 }
 
-// Called when the game starts or when spawned
-void AKDGTurnManager::BeginPlay()
+void AKDGTurnManager::RollPlayerDice()
 {
-	Super::BeginPlay();
-	
+	PlayerDiceNumber = FMath::RandRange(1, 6);
+	OnDiceNumbersChanged.Broadcast(PlayerDiceNumber, AIDiceNumber);
 }
 
-// Called every frame
-void AKDGTurnManager::Tick(float DeltaTime)
+void AKDGTurnManager::RollAIDice()
 {
-	Super::Tick(DeltaTime);
-
+	AIDiceNumber = FMath::RandRange(1, 6);
+	OnDiceNumbersChanged.Broadcast(PlayerDiceNumber, AIDiceNumber);
 }
 

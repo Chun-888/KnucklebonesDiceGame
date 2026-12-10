@@ -6,11 +6,11 @@
 #include "Components/VerticalBox.h"
 #include "Components/Button.h"
 
-void UKDGGridColumnWidget::NativeConstruct()
+void UKDGGridColumnWidget::NativeOnInitialized()
 {
-	Super::NativeConstruct();
-
-	if (!IsValid(DiceSlotWidget)) 
+	Super::NativeOnInitialized();
+	
+	if (!IsValid(DiceSlotWidgetClass) || !IsValid(DiceSlotColumn))
 	{
 		return;
 	}
@@ -18,15 +18,16 @@ void UKDGGridColumnWidget::NativeConstruct()
 	int32 RowCounter = 0;
 	while (RowCounter < TotalRowNumber) 
 	{
-		UKDGDiceSlotWidget* DiceSlot = CreateWidget<UKDGDiceSlotWidget>(this, DiceSlotWidget);
+		UKDGDiceSlotWidget* DiceSlotWidget = CreateWidget<UKDGDiceSlotWidget>(this, DiceSlotWidgetClass);
 
-		if (!IsValid(DiceSlot)) 
+		if (!IsValid(DiceSlotWidget)) 
 		{
+			RowCounter++;
 			continue;
 		}
 
-		DiceSlotColumn->AddChildToVerticalBox(DiceSlot);
-		DiceSlots.Add(DiceSlot);
+		DiceSlotColumn->AddChildToVerticalBox(DiceSlotWidget);
+		DiceSlots.Add(DiceSlotWidget);
 		
 		RowCounter++;
 	}
@@ -39,5 +40,24 @@ void UKDGGridColumnWidget::NativeConstruct()
 
 void UKDGGridColumnWidget::OnColumnButtonClicked()
 {
-	UE_LOG(LogTemp, Warning, TEXT("XXXX OnColumnButtonClicked()"));
+	if (PendingDiceValue < 1 || PendingDiceValue > 6)
+	{
+		return;
+	}
+
+	for (UKDGDiceSlotWidget* DiceSlot : DiceSlots)
+	{
+		if (!IsValid(DiceSlot) || !DiceSlot->GetSlotAvailability())
+		{
+			continue;
+		}
+		
+		DiceSlot->SetDiceFaceTexture(PendingDiceValue);
+		break;
+	}
+}
+
+void UKDGGridColumnWidget::SetPendingDiceValue(int32 DiceValue)
+{
+	PendingDiceValue = DiceValue;
 }

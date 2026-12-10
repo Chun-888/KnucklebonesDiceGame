@@ -10,6 +10,8 @@ class UVerticalBox;
 class UButton;
 class UKDGDiceSlotWidget;
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnColumnButtonClicked);
+
 /**
  * 
  */
@@ -18,8 +20,11 @@ class KNUCKLEBONESDICEGAME_API UKDGGridColumnWidget : public UUserWidget
 {
 	GENERATED_BODY()
 	
+public:
+	void SetPendingDiceValue(int32 DiceValue);
+	
 protected:
-	virtual void NativeConstruct();
+	virtual void NativeOnInitialized() override;
 
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UVerticalBox> DiceSlotColumn;
@@ -29,14 +34,17 @@ protected:
 	TObjectPtr<UButton> GridColumnButton;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "KDG|Dice")
-	TSubclassOf<UKDGDiceSlotWidget> DiceSlotWidget;
+	TSubclassOf<UKDGDiceSlotWidget> DiceSlotWidgetClass;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "KDG|Dice")
 	int32 TotalRowNumber = 3;
 
 private:
+	UPROPERTY()
 	TArray<TObjectPtr<UKDGDiceSlotWidget>> DiceSlots;
 
 	UFUNCTION()
 	void OnColumnButtonClicked();
+	
+	int32 PendingDiceValue = 0;
 };

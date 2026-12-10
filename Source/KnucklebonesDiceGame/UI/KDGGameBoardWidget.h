@@ -6,6 +6,9 @@
 #include "Blueprint/UserWidget.h"
 #include "KDGGameBoardWidget.generated.h"
 
+class UKDGBoardGridWidget;
+class UKDGDiceSlotWidget;
+
 /**
  * 
  */
@@ -14,4 +17,26 @@ class KNUCKLEBONESDICEGAME_API UKDGGameBoardWidget : public UUserWidget
 {
 	GENERATED_BODY()
 	
+public:
+	UFUNCTION()
+	void SetDiceNumbers(int32 PlayerDiceNumber, int32 AIDiceNumber);
+
+	FORCEINLINE UKDGDiceSlotWidget* GetPlayerDiceSlot() const { return PlayerDiceSlot; }
+	FORCEINLINE UKDGDiceSlotWidget* GetAIDiceSlot() const { return AIDiceSlot; }
+	
+	FORCEINLINE UKDGBoardGridWidget* GetPlayerBoardGrid() const { return PlayerBoardGrid; }
+	FORCEINLINE UKDGBoardGridWidget* GetAIBoardGrid() const { return AIBoardGrid; }
+	
+protected:
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UKDGDiceSlotWidget> PlayerDiceSlot;
+	
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UKDGDiceSlotWidget> AIDiceSlot;
+	
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UKDGBoardGridWidget> PlayerBoardGrid;
+	
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UKDGBoardGridWidget> AIBoardGrid;
 };

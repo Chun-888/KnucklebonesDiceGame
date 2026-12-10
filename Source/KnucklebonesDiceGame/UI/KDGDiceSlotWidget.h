@@ -6,8 +6,8 @@
 #include "Blueprint/UserWidget.h"
 #include "KDGDiceSlotWidget.generated.h"
 
-class UButton;
 class UImage;
+class UKDGDiceVisualDataAsset;
 
 /**
  * 
@@ -17,10 +17,23 @@ class KNUCKLEBONESDICEGAME_API UKDGDiceSlotWidget : public UUserWidget
 {
 	GENERATED_BODY()
 	
+public:
+	void SetDiceFaceTexture(int32 DiceNumber);
+	void SetSlotAvailability(bool bIsAvailable);
+	
+	FORCEINLINE bool GetSlotAvailability() const { return bIsSlotAvailable; }
+	FORCEINLINE int32 GetDiceNumber() const { return DiceNumber; }
+	
 protected:
-	virtual void NativeConstruct();
+	virtual void NativeOnInitialized() override;
 	
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UImage> DiceSlotImage;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "KDG|Dice")
+	TObjectPtr<UKDGDiceVisualDataAsset> DiceVisualData;
 
+private:
+	bool bIsSlotAvailable = true;
+	int32 DiceNumber = 0;
 };

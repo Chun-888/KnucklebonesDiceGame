@@ -7,6 +7,10 @@ void AKDGPlayerController::BeginPlay()
 {
 	Super::BeginPlay();
 	
+	bShowMouseCursor = true;
+	bEnableClickEvents = true;
+	bEnableMouseOverEvents = true;
+	
 	FInputModeGameAndUI InputMode;
 	InputMode.SetHideCursorDuringCapture(false);
 	InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::LockOnCapture);

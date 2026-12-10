@@ -2,7 +2,10 @@
 
 
 #include "KDGMainHUD.h"
+
 #include "KDGGameBoardWidget.h"
+#include "KnucklebonesDiceGame/Core/KDGGameMode.h"
+#include "KnucklebonesDiceGame/Core/KDGTurnManager.h"
 
 void AKDGMainHUD::BeginPlay()
 {
@@ -26,4 +29,32 @@ void AKDGMainHUD::BeginPlay()
 	}
 	
 	GameBoardWidgetInstance->AddToViewport();
+	
+	if (GetWorld())
+	{
+		AKDGGameMode* GameMode = GetWorld()->GetAuthGameMode<AKDGGameMode>();
+		if (IsValid(GameMode))
+		{
+			TurnManager = GameMode->GetTurnManager();
+		}
+	}
+	
+	if (!IsValid(TurnManager))
+	{
+		UE_LOG(LogTemp, Error, TEXT("HUD could not find the turn manager. Check the level's GameMode."));
+		return;
+	}
+
+	TurnManager->OnDiceNumbersChanged.AddUniqueDynamic(GameBoardWidgetInstance, &UKDGGameBoardWidget::SetDiceNumbers);
+	GameBoardWidgetInstance->SetDiceNumbers(TurnManager->GetPlayerDiceNumber(), TurnManager->GetAIDiceNumber());
+}
+
+void AKDGMainHUD::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (IsValid(TurnManager) && IsValid(GameBoardWidgetInstance))
+	{
+		TurnManager->OnDiceNumbersChanged.RemoveDynamic(GameBoardWidgetInstance, &UKDGGameBoardWidget::SetDiceNumbers);
+	}
+
+	Super::EndPlay(EndPlayReason);
 }
