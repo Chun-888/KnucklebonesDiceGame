@@ -19,6 +19,7 @@ class KNUCKLEBONESDICEGAME_API UKDGBoardGridWidget : public UUserWidget
 	
 public:
 	void SetPendingDiceValue(int32 DiceValue);
+	void UpdateColumn(int32 ColumnIndex, const TArray<int32>& DiceValues);
 
 	UPROPERTY(BlueprintAssignable)
 	FKDGOnColumnSelected OnColumnSelected;

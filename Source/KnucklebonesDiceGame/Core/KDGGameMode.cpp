@@ -4,6 +4,8 @@
 #include "KDGGameMode.h"
 #include "EngineUtils.h"
 #include "KDGTurnManager.h"
+#include "KnucklebonesDiceGame/Characters/KDGAIController.h"
+#include "KnucklebonesDiceGame/Characters/KDGAIPawn.h"
 
 void AKDGGameMode::InitGameState()
 {
@@ -29,4 +31,28 @@ void AKDGGameMode::InitGameState()
 	{
 		UE_LOG(LogTemp, Error, TEXT("Failed to create the turn manager."));
 	}
+}
+
+void AKDGGameMode::BeginPlay()
+{
+	Super::BeginPlay();
+	
+	if (!IsValid(TurnManager))
+	{
+		return;
+	}
+	
+	for (TActorIterator<AKDGAIPawn> It(GetWorld()); It; ++It)
+	{
+		AKDGAIController* Controller = Cast<AKDGAIController>(It->GetController());
+
+		if (IsValid(Controller))
+		{
+			TurnManager->SetAIController(Controller);
+			Controller->SetTurnManager(TurnManager);
+			break;
+		}
+	}
+	
+	UE_LOG(LogTemp, Error, TEXT("No possessed AI pawn found."));
 }

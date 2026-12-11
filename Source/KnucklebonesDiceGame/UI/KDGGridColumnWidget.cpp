@@ -40,22 +40,21 @@ void UKDGGridColumnWidget::NativeOnInitialized()
 
 void UKDGGridColumnWidget::OnColumnButtonClicked()
 {
-	if (PendingDiceValue < 1 || PendingDiceValue > 6)
-	{
-		return;
-	}
+	OnColumnSelected.Broadcast(ColumnIndexNumber);
+}
 
-	for (UKDGDiceSlotWidget* DiceSlot : DiceSlots)
+void UKDGGridColumnWidget::RefreshDiceSlots(const TArray<int32>& DiceValues)
+{
+	for (int32 Index = 0; Index < DiceSlots.Num(); ++Index)
 	{
-		if (!IsValid(DiceSlot) || !DiceSlot->GetSlotAvailability())
+		if (!IsValid(DiceSlots[Index]))
 		{
 			continue;
 		}
-		
-		DiceSlot->SetDiceFaceTexture(PendingDiceValue);
-		OnColumnSelected.Broadcast(ColumnIndexNumber);
 
-		break;
+		const int32 Value = DiceValues.IsValidIndex(Index) ? DiceValues[Index] : 0;
+
+		DiceSlots[Index]->SetDiceFaceTexture(Value);
 	}
 }
 

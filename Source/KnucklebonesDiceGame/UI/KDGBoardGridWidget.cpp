@@ -51,3 +51,16 @@ void UKDGBoardGridWidget::SetPendingDiceValue(int32 DiceValue)
 		}
 	}
 }
+
+void UKDGBoardGridWidget::UpdateColumn(int32 ColumnIndex, const TArray<int32>& DiceValues)
+{
+	for (UKDGGridColumnWidget* Column : DiceSlotColumns)
+	{
+		if (IsValid(Column) && Column->GetColumnIndex() == ColumnIndex)
+		{
+			Column->RefreshDiceSlots(DiceValues);
+			
+			return;
+		}
+	}
+}

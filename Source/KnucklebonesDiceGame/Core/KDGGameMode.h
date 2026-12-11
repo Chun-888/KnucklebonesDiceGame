@@ -21,6 +21,7 @@ public:
 	
 protected:
 	virtual void InitGameState() override;
+	virtual void BeginPlay() override;
 	
 private:
 	UPROPERTY()

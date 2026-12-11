@@ -24,8 +24,11 @@ public:
 	UPROPERTY(BlueprintAssignable)
 	FKDGOnColumnSelected OnColumnSelected;
 
+	void RefreshDiceSlots(const TArray<int32>& DiceValues);
+	
 	void SetPendingDiceValue(int32 DiceValue);
 	void SetColumnIndex(int32 IndexNumber);
+	int32 GetColumnIndex() const { return ColumnIndexNumber; }
 	
 protected:
 	virtual void NativeOnInitialized() override;

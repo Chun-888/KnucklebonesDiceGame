@@ -4,6 +4,16 @@
 #include "KDGGameBoardWidget.h"
 #include "KDGDiceSlotWidget.h"
 
+void UKDGGameBoardWidget::NativeOnInitialized()
+{
+	Super::NativeOnInitialized();
+	
+	if (IsValid(PlayerBoardGrid))
+	{
+		PlayerBoardGrid->OnColumnSelected.AddUniqueDynamic(this, &UKDGGameBoardWidget::HandlePlayerColumnSelected);
+	}
+}
+
 void UKDGGameBoardWidget::SetDiceNumbers(int32 PlayerDiceNumber, int32 AIDiceNumber)
 {
 	if (IsValid(PlayerDiceSlot))
@@ -19,12 +29,21 @@ void UKDGGameBoardWidget::SetDiceNumbers(int32 PlayerDiceNumber, int32 AIDiceNum
 	if (IsValid(PlayerBoardGrid))
 	{
 		PlayerBoardGrid->SetPendingDiceValue(PlayerDiceNumber);
-		PlayerBoardGrid->OnColumnSelected.AddDynamic(this, &UKDGGameBoardWidget::HandlePlayerColumnSelected);
 	}
 
 	if (IsValid(AIBoardGrid))
 	{
 		AIBoardGrid->SetPendingDiceValue(AIDiceNumber);
+	}
+}
+
+void UKDGGameBoardWidget::HandleColumnUpdated(bool bIsPlayer, int32 ColumnIndex, const TArray<int32>& DiceValues)
+{
+	UKDGBoardGridWidget* Grid = bIsPlayer ? PlayerBoardGrid.Get() : AIBoardGrid.Get();
+
+	if (IsValid(Grid))
+	{
+		Grid->UpdateColumn(ColumnIndex, DiceValues);
 	}
 }
 

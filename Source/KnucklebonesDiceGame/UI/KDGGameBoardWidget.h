@@ -23,6 +23,9 @@ public:
 
 	UFUNCTION()
 	void SetDiceNumbers(int32 PlayerDiceNumber, int32 AIDiceNumber);
+	
+	UFUNCTION()
+	void HandleColumnUpdated(bool bIsPlayer, int32 ColumnIndex, const TArray<int32>& DiceValues);
 
 	FORCEINLINE UKDGDiceSlotWidget* GetPlayerDiceSlot() const { return PlayerDiceSlot; }
 	FORCEINLINE UKDGDiceSlotWidget* GetAIDiceSlot() const { return AIDiceSlot; }
@@ -31,6 +34,9 @@ public:
 	FORCEINLINE UKDGBoardGridWidget* GetAIBoardGrid() const { return AIBoardGrid; }
 	
 protected:
+	
+	virtual void NativeOnInitialized() override;
+	
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UKDGDiceSlotWidget> PlayerDiceSlot;
 	
