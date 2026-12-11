@@ -5,6 +5,7 @@
 #include "KDGDiceSlotWidget.h"
 #include "Components/VerticalBox.h"
 #include "Components/Button.h"
+#include "Components/TextBlock.h"
 
 void UKDGGridColumnWidget::NativeOnInitialized()
 {
@@ -55,6 +56,14 @@ void UKDGGridColumnWidget::RefreshDiceSlots(const TArray<int32>& DiceValues)
 		const int32 Value = DiceValues.IsValidIndex(Index) ? DiceValues[Index] : 0;
 
 		DiceSlots[Index]->SetDiceFaceTexture(Value);
+	}
+}
+
+void UKDGGridColumnWidget::SetColumnScore(int32 Score)
+{
+	if(IsValid(ColumnScoreText))
+	{
+		ColumnScoreText->SetText(FText::AsNumber(Score));
 	}
 }
 

@@ -47,8 +47,12 @@ void AKDGMainHUD::BeginPlay()
 
 	TurnManager->OnColumnUpdated.AddUniqueDynamic(GameBoardWidgetInstance, &UKDGGameBoardWidget::HandleColumnUpdated);
 	TurnManager->OnDiceNumbersChanged.AddUniqueDynamic(GameBoardWidgetInstance, &UKDGGameBoardWidget::SetDiceNumbers);
-	GameBoardWidgetInstance->OnPlayerColumnSelected.AddDynamic(TurnManager, &AKDGTurnManager::HandlePlayerColumnSelected);
+	TurnManager->OnScoresUpdated.AddUniqueDynamic(GameBoardWidgetInstance, &UKDGGameBoardWidget::HandleScoresUpdated);
+	GameBoardWidgetInstance->OnPlayerColumnSelected.AddUniqueDynamic(TurnManager, &AKDGTurnManager::HandlePlayerColumnSelected);
+	GameBoardWidgetInstance->OnGameRestarted.AddUniqueDynamic(TurnManager, &AKDGTurnManager::RestartGame);
+
 	GameBoardWidgetInstance->SetDiceNumbers(TurnManager->GetPlayerDiceNumber(), TurnManager->GetAIDiceNumber());
+	TurnManager->RefreshBoard();
 }
 
 void AKDGMainHUD::EndPlay(const EEndPlayReason::Type EndPlayReason)
@@ -57,8 +61,10 @@ void AKDGMainHUD::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	{
 		TurnManager->OnColumnUpdated.RemoveDynamic(GameBoardWidgetInstance, &UKDGGameBoardWidget::HandleColumnUpdated);
 		TurnManager->OnDiceNumbersChanged.RemoveDynamic(GameBoardWidgetInstance, &UKDGGameBoardWidget::SetDiceNumbers);
+		TurnManager->OnScoresUpdated.RemoveDynamic(GameBoardWidgetInstance, &UKDGGameBoardWidget::HandleScoresUpdated);
 
 		GameBoardWidgetInstance->OnPlayerColumnSelected.RemoveDynamic(TurnManager, &AKDGTurnManager::HandlePlayerColumnSelected);
+		GameBoardWidgetInstance->OnGameRestarted.RemoveDynamic(TurnManager, &AKDGTurnManager::RestartGame);
 	}
 
 	Super::EndPlay(EndPlayReason);

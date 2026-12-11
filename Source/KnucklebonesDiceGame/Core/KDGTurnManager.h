@@ -10,6 +10,8 @@ class AKDGAIController;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FKDGOnDiceNumbersChanged, int32, PlayerDiceNumber, int32, AIDiceNumber);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FKDGOnColumnUpdated, bool, bIsPlayer, int32, ColumnIndex, const TArray<int32>&, DiceValues);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_FiveParams(FKDGOnScoresUpdated, const TArray<int32>&, PlayerColumnScores, const TArray<int32>&, AIColumnScores, 
+	int32, PlayerTotalScore, int32, AITotalScore, bool, bGameFinished);
 
 USTRUCT()
 struct FKDGColumnData
@@ -17,13 +19,13 @@ struct FKDGColumnData
 	GENERATED_BODY()
 
 	UPROPERTY()
-	bool bIsPlayer;
+	bool bIsPlayer = false;
 	
 	UPROPERTY()
-	int32 ColumnIndex;
+	int32 ColumnIndex = INDEX_NONE;
 	
 	UPROPERTY()
-	int32 DiceValue;
+	int32 DiceValue = 0;
 };
 
 UCLASS()
@@ -58,11 +60,16 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "KDG|Board")
 	FKDGOnColumnUpdated OnColumnUpdated;
 
+	UPROPERTY(BlueprintAssignable, Category = "KDG|Score")
+	FKDGOnScoresUpdated OnScoresUpdated;
+
+	// Used by the HUD to display the initial/current board.
+	void RefreshBoard();
+
 private:
 	UPROPERTY()
 	TObjectPtr<AKDGAIController> AIController;
 	
-	FKDGColumnData ColumnData;
 	TArray<FKDGColumnData> ColumnDatas;
 	
 	int32 PlayerDiceNumber = 0;
@@ -79,6 +86,8 @@ private:
 	void SwitchTurn();
 	
 	void NotifyColumnUpdated(bool bForPlayer, int32 ColumnIndex);
+
+	int32 CalculateColumnScore(bool bForPlayer, int32 ColumnIndex) const;
 	
 	// Check Row (opponent and self)
 	// -> destroy

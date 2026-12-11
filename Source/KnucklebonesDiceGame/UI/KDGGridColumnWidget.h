@@ -6,6 +6,7 @@
 #include "Blueprint/UserWidget.h"
 #include "KDGGridColumnWidget.generated.h"
 
+class UTextBlock;
 class UVerticalBox;
 class UButton;
 class UKDGDiceSlotWidget;
@@ -26,6 +27,7 @@ public:
 
 	void RefreshDiceSlots(const TArray<int32>& DiceValues);
 	
+	void SetColumnScore(int32 Score);
 	void SetPendingDiceValue(int32 DiceValue);
 	void SetColumnIndex(int32 IndexNumber);
 	int32 GetColumnIndex() const { return ColumnIndexNumber; }
@@ -39,6 +41,9 @@ protected:
 	// Click to place the dice into that column
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UButton> GridColumnButton;
+
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UTextBlock> ColumnScoreText;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "KDG|Dice")
 	TSubclassOf<UKDGDiceSlotWidget> DiceSlotWidgetClass;

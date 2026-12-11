@@ -31,24 +31,6 @@ void AKDGTurnManager::RollAIDice()
 
 void AKDGTurnManager::HandlePlayerColumnSelected(int32 ColumnIndex)
 {
-	/*if (!bIsPlayerTurn)
-	{
-		return;
-	}
-	
-	if (!TryAddDiceData(ColumnIndex))
-	{
-		return;
-	}
-	
-	ResolveSelectedColumn(ColumnIndex);
-	
-	// Refresh both sides because this move can change both columns.
-	NotifyColumnUpdated(true, ColumnIndex);
-	NotifyColumnUpdated(false, ColumnIndex);
-	
-	UE_LOG(LogTemp, Display, TEXT("Clicked column index: %d"), ColumnIndex);*/
-	
 	if (bMatchFinished || !bIsPlayerTurn)
 	{
 		return;
@@ -65,14 +47,14 @@ void AKDGTurnManager::HandlePlayerColumnSelected(int32 ColumnIndex)
 		return;
 	}
 
-	NotifyColumnUpdated(true, ColumnIndex);
+	ResolveSelectedColumn(ColumnIndex);
+	CheckMatchFinished();
+	RefreshBoard();
 
-	if (CheckMatchFinished())
+	if (!bMatchFinished)
 	{
-		return;
+		SwitchTurn();
 	}
-
-	SwitchTurn();
 }
 
 void AKDGTurnManager::RestartGame()
@@ -91,14 +73,38 @@ void AKDGTurnManager::RestartGame()
 	PlayerDiceNumber = 0;
 	AIDiceNumber = 0;
 
+	// Clears placed dice, resets scores, and hides the old result.
+	RefreshBoard();
+
+	// Updates the player die and clears the AI die display.
+	RollPlayerDice();
+}
+
+void AKDGTurnManager::RefreshBoard()
+{
+	TArray<int32> PlayerColumnScores;
+	TArray<int32> AIColumnScores;
+
+	int32 PlayerTotalScore = 0;
+	int32 AITotalScore = 0;
+
 	for (int32 ColumnIndex = 0; ColumnIndex < 3; ++ColumnIndex)
 	{
 		NotifyColumnUpdated(true, ColumnIndex);
 		NotifyColumnUpdated(false, ColumnIndex);
+
+		const int32 PlayerScore = CalculateColumnScore(true, ColumnIndex);
+
+		const int32 AIScore = CalculateColumnScore(false, ColumnIndex);
+
+		PlayerColumnScores.Add(PlayerScore);
+		AIColumnScores.Add(AIScore);
+
+		PlayerTotalScore += PlayerScore;
+		AITotalScore += AIScore;
 	}
 
-	// Broadcasts the new player roll and clears the AI roll display.
-	RollPlayerDice();
+	OnScoresUpdated.Broadcast(PlayerColumnScores, AIColumnScores, PlayerTotalScore, AITotalScore, bMatchFinished);
 }
 
 bool AKDGTurnManager::CheckMatchFinished()
@@ -118,12 +124,7 @@ bool AKDGTurnManager::CheckMatchFinished()
 		}
 	}
 
-	bMatchFinished = PlayerDiceCount >= 9 && AIDiceCount >= 9;
-
-	if (bMatchFinished)
-	{
-		UE_LOG(LogTemp, Display, TEXT("Match finished. Restart to play again."));
-	}
+	bMatchFinished = PlayerDiceCount >= 9 || AIDiceCount >= 9;
 
 	return bMatchFinished;
 }
@@ -159,88 +160,48 @@ bool AKDGTurnManager::CheckSelectedColumn(int32 ColumnIndex)
 
 void AKDGTurnManager::ResolveSelectedColumn(int32 ColumnIndex)
 {
-	for (FKDGColumnData ColumnInfo : ColumnDatas)
-	{
-		if (ColumnInfo.ColumnIndex != ColumnIndex)
+	const bool bActingPlayer = bIsPlayerTurn;
+
+	const int32 PlacedDiceValue = bActingPlayer ? PlayerDiceNumber : AIDiceNumber;
+
+	ColumnDatas.RemoveAll(
+		[bActingPlayer, ColumnIndex, PlacedDiceValue](const FKDGColumnData& Data)
 		{
-			continue;
-		}
-		
-		// is player turn, check for enemy column
-		if (bIsPlayerTurn && ColumnInfo.bIsPlayer != bIsPlayerTurn)
-		{
-			//Destroy if same dice number
-			if (ColumnInfo.DiceValue == PlayerDiceNumber)
-			{
-				//DestroyDice();
-			}
-		}
-		// is enemy turn, check for player column
-		else if (!bIsPlayerTurn && ColumnInfo.bIsPlayer == bIsPlayerTurn)
-		{
-			//Destroy if same dice number
-			if (ColumnInfo.DiceValue == AIDiceNumber)
-			{
-				//DestroyDice();
-			}
-		}
-	}
-	
-	//Calculate score
+			return Data.bIsPlayer != bActingPlayer && Data.ColumnIndex == ColumnIndex && Data.DiceValue == PlacedDiceValue;
+		});
 }
 
 bool AKDGTurnManager::TryAddDiceData(int32 ColumnIndex)
 {
-	const int32 DiceValue = bIsPlayerTurn ? PlayerDiceNumber : AIDiceNumber;
+	if (bMatchFinished)
+	{
+		return false;
+	}
 
+	const int32 DiceValue = bIsPlayerTurn ? PlayerDiceNumber : AIDiceNumber;
+	
 	if (DiceValue < 1 || DiceValue > 6)
 	{
 		return false;
 	}
-	
+
 	if (!CheckSelectedColumn(ColumnIndex))
 	{
 		return false;
 	}
-	
-	if (bIsPlayerTurn)
-	{
-		ColumnData.bIsPlayer = true;
-		ColumnData.ColumnIndex = ColumnIndex;
-		ColumnData.DiceValue = PlayerDiceNumber;
-	}
-	else
-	{
-		ColumnData.bIsPlayer = false;
-		ColumnData.ColumnIndex = ColumnIndex;
-		ColumnData.DiceValue = AIDiceNumber;
-	}
-	
-	ColumnDatas.Add(ColumnData);
-	
+
+	FKDGColumnData NewData;
+	NewData.bIsPlayer = bIsPlayerTurn;
+	NewData.ColumnIndex = ColumnIndex;
+	NewData.DiceValue = DiceValue;
+
+	ColumnDatas.Add(NewData);
+
 	return true;
 }
 
 void AKDGTurnManager::SwitchTurn()
 {
-	/*if (bIsPlayerTurn)
-	{
-		int32 ChosenColumn = AIController->ChooseColumn(AIDiceNumber);
-		if (ChosenColumn == INDEX_NONE)
-		{
-			return;
-		}
-		
-		bIsPlayerTurn = false;
-		NotifyColumnUpdated(bIsPlayerTurn, ChosenColumn);
-	}
-	else
-	{
-		//Player.EnableClickColumn;
-		bIsPlayerTurn = true;
-	}*/
-	
-	
 	if (bMatchFinished || !bIsPlayerTurn)
 	{
 		return;
@@ -249,33 +210,31 @@ void AKDGTurnManager::SwitchTurn()
 	if (!IsValid(AIController))
 	{
 		UE_LOG(LogTemp, Error, TEXT("AI controller is missing."));
-		bMatchFinished = true;
 		return;
 	}
 
-	// Start the AI turn before adding its die.
 	bIsPlayerTurn = false;
 	RollAIDice();
 
-	const int32 ChosenColumn =
-		AIController->ChooseColumn(AIDiceNumber);
+	const int32 ChosenColumn = AIController->ChooseColumn(AIDiceNumber);
 
-	if (ChosenColumn == INDEX_NONE ||
-		!TryAddDiceData(ChosenColumn))
+	if (ChosenColumn == INDEX_NONE || !TryAddDiceData(ChosenColumn))
 	{
-		UE_LOG(LogTemp, Error, TEXT("AI could not make a legal move."));
-		bMatchFinished = true;
+		UE_LOG(LogTemp, Error, TEXT("AI could not make a legal move. Restart the match."));
+
+		// Keep player input blocked rather than pretending that an AI failure is a valid match result.
 		return;
 	}
 
-	NotifyColumnUpdated(false, ChosenColumn);
+	ResolveSelectedColumn(ChosenColumn);
+	CheckMatchFinished();
+	RefreshBoard();
 
-	if (CheckMatchFinished())
+	if (bMatchFinished)
 	{
 		return;
 	}
 
-	// Start the next player turn.
 	bIsPlayerTurn = true;
 	RollPlayerDice();
 }
@@ -293,5 +252,33 @@ void AKDGTurnManager::NotifyColumnUpdated(bool bForPlayer, int32 ColumnIndex)
 	}
 
 	OnColumnUpdated.Broadcast(bForPlayer, ColumnIndex, Values);
+}
+
+int32 AKDGTurnManager::CalculateColumnScore(bool bForPlayer, int32 ColumnIndex) const
+{
+	int32 ValueCounts[7] = {}; // Index 0 is unused; valid dice values are 1–6.
+
+	for (const FKDGColumnData& Data : ColumnDatas)
+	{
+		if (Data.bIsPlayer != bForPlayer || Data.ColumnIndex != ColumnIndex)
+		{
+			continue;
+		}
+
+		if (Data.DiceValue >= 1 && Data.DiceValue <= 6)
+		{
+			++ValueCounts[Data.DiceValue];
+		}
+	}
+
+	int32 Score = 0;
+
+	for (int32 Value = 1; Value <= 6; ++Value)
+	{
+		const int32 Count = ValueCounts[Value];
+		Score += Value * Count * Count;
+	}
+
+	return Score;
 }
 

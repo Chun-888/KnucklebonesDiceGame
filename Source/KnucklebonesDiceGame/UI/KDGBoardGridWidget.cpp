@@ -64,3 +64,20 @@ void UKDGBoardGridWidget::UpdateColumn(int32 ColumnIndex, const TArray<int32>& D
 		}
 	}
 }
+
+void UKDGBoardGridWidget::UpdateColumnScores(const TArray<int32>& Scores)
+{
+	for (UKDGGridColumnWidget* Column : DiceSlotColumns)
+	{
+		if (!IsValid(Column))
+		{
+			continue;
+		}
+
+		const int32 ColumnIndex = Column->GetColumnIndex();
+
+		const int32 Score = Scores.IsValidIndex(ColumnIndex) ? Scores[ColumnIndex] : 0;
+
+		Column->SetColumnScore(Score);
+	}
+}
