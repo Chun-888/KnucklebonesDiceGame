@@ -50,7 +50,7 @@ void AKDGGameMode::BeginPlay()
 		{
 			TurnManager->SetAIController(Controller);
 			Controller->SetTurnManager(TurnManager);
-			break;
+			return;
 		}
 	}
 	
